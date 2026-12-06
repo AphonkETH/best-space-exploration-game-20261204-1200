@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AETHER DRIFT — Survey of the Verge</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #02040a; height: 100%; overflow: hidden; font-family: system-ui, -apple-system, sans-serif; }
+  #wrap { position: relative; width: 1280px; height: 800px; margin: 0 auto; top: 50%; transform: translateY(-50%); }
+  canvas { display: block; width: 1280px; height: 800px; background: #04060f; }
+  .overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(2, 4, 12, 0.72); z-index: 10; }
+  #discover { background: rgba(2, 4, 12, 0.42); }
+  #shop { background: rgba(2, 4, 12, 0.5); }
+  .hidden { display: none !important; }
+  .panel { width: 620px; max-width: 90%; background: #0a1226; border: 1px solid #2e4a7a; border-radius: 12px; padding: 28px 32px; color: #dfe8ff; box-shadow: 0 0 60px rgba(46, 127, 217, 0.35); }
+  .panel h1 { font-size: 34px; letter-spacing: 4px; color: #ffd27f; margin-bottom: 6px; }
+  .panel h2 { font-size: 22px; color: #ffd27f; margin-bottom: 10px; }
+  .panel h3 { font-size: 15px; color: #7fe7ff; margin: 14px 0 8px; }
+  .panel p { font-size: 14px; line-height: 1.55; color: #c6d4f2; margin-bottom: 10px; }
+  .panel .sub { color: #8fa5cc; font-size: 13px; }
+  .btn { display: inline-block; background: #1d4e9e; color: #fff; border: 1px solid #4a86d8; border-radius: 8px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; margin: 6px 6px 0 0; }
+  .btn:hover { background: #2a63bd; }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn.gold { background: #8a6414; border-color: #e8b64c; }
+  .btn.gold:hover { background: #a87c1c; }
+  .shop-line { font-size: 13px; color: #c6d4f2; margin-bottom: 6px; }
+  #toast { position: absolute; top: 58px; left: 50%; transform: translateX(-50%); background: #0a2a1a; border: 1px solid #3fae6a; color: #b9ffd2; padding: 10px 20px; border-radius: 8px; font-size: 14px; font-weight: 600; z-index: 20; box-shadow: 0 4px 24px rgba(0,0,0,0.5); }
+  #discover .panel, #shop .panel { width: 560px; }
+  #discover-yield { color: #7dff9e; font-weight: 600; }
+  .keys { font-size: 12px; color: #8fa5cc; line-height: 1.7; }
+  .keys b { color: #dfe8ff; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1280" height="800"></canvas>
+
+  <div id="toast" class="hidden"></div>
+
+  <div id="title" class="overlay">
+    <div class="panel">
+      <h1>AETHER DRIFT</h1>
+      <p class="sub">Survey of the Verge &middot; a game by the Meridian Survey Guild</p>
+      <p>You are <b>Captain Rhea Solano</b> of the survey ship <b>Kestrel</b>. The Verge sector is unmapped, unpaid-for, and full of things the Guild wants: crystal spires, drowned ruins, a relay that went dark forty years ago. Chart it. Bring back the stories — and the cargo.</p>
+      <p>Fly with <b>W A S D</b> or arrows, <b>E</b> to scan, <b>F</b> to survey and dock, click any world to set an autopilot course. Fuel is a decision. Time is a decision. The map rewards going further.</p>
+      <p class="keys"><b>Contracts:</b> First Light &middot; The Long Haul &middot; The Lost Relay — finish all three to become Sector Master.</p>
+      <button class="btn gold" id="btn-survey">Begin the Survey</button>
+      <button class="btn" id="btn-free">Free Flight</button>
+      <p class="keys" style="margin-top: 14px;">Best with sound on — the ship hums, the scanner pings, discoveries chime. Press <b>P</b> to pause, <b>M</b> for the sector map.</p>
+    </div>
+  </div>
+
+  <div id="shop" class="overlay hidden">
+    <div class="panel">
+      <h2 id="shop-title">Meridian Gate — Station Services</h2>
+      <div id="shop-body"></div>
+      <button class="btn" id="btn-refuel">Refuel</button>
+      <button class="btn" id="btn-repair">Repair Hull</button>
+      <button class="btn gold" id="btn-sell">Sell All Cargo</button>
+      <button class="btn" id="btn-close-shop">Undock</button>
+    </div>
+  </div>
+
+  <div id="discover" class="overlay hidden">
+    <div class="panel">
+      <h2 id="discover-title">Discovered</h2>
+      <p id="discover-body"></p>
+      <p id="discover-yield"></p>
+      <button class="btn gold" id="btn-close-discover">Log it and fly on</button>
+    </div>
+  </div>
+
+  <div id="pause" class="overlay hidden">
+    <div class="panel">
+      <h2>Paused</h2>
+      <p>The Kestrel holds position. The Verge waits.</p>
+      <button class="btn gold" id="btn-resume">Resume</button>
+      <button class="btn" id="btn-restart">Restart</button>
+    </div>
+  </div>
+
+  <div id="complete" class="overlay hidden">
+    <div class="panel">
+      <h2 id="complete-title">Sector Master</h2>
+      <p>Every contract is done. Guildmaster Voss is already telling the story in the mess hall — with your name in it, for once.</p>
+      <p id="complete-score"></p>
+      <button class="btn gold" id="btn-again">Fly again</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
